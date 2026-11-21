@@ -13,6 +13,7 @@
   "private": true,
   "scripts": {
     "init:pnds": "node scripts/init-pnds.mjs",
+    "preview:score": "node server.js --preview-score",
     "start": "node server.js"
   },
   "type": "module",

@@ -7,9 +7,7 @@
       "blockSize": 64
     },
     "supportedModes": [
-      "internal",
-      "external",
-      "none"
+      "internal"
     ],
     "synthdefs": [
       "supercollider/synthdefs/pndsBlank.scsyndef"

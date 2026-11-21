@@ -1,5 +1,6 @@
 {
+  "audioMode": "internal",
   "source": "PNDS GitHub Blank template",
   "template": "Blank",
-  "version": "1.7.0"
+  "version": "1.7.1"
 }

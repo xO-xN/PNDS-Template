@@ -11,7 +11,6 @@ import { constants } from 'node:fs'
 import { extname, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { createAudio } from './audio/controller.js'
 import { prepareMonitorView } from './lib/monitor-view.js'
 import { createPlayerPolicy, playerEvents } from './players/policy.js'
 import { attachPlayers } from './modules/pnds-players/protocol.js'
@@ -54,6 +53,9 @@ const serviceFor = role =>
     port: manifest.scoreServer[`${role}Port`],
   }
 const index = process.argv.indexOf('--audio-mode')
+const scorePreview = process.argv.includes('--preview-score')
+if (scorePreview && index >= 0)
+  throw new Error('Preview the score with npm run preview:score')
 const mode = index < 0 ? manifest.audio.defaultMode : process.argv[index + 1]
 if (!manifest.audio.supportedModes.includes(mode))
   throw new Error('Unsupported audio mode')
@@ -401,7 +403,12 @@ async function listen(service, page) {
 }
 
 async function start() {
-  audio = await createAudio(mode)
+  if (scorePreview || mode === 'none') {
+    audio = { status: 'disabled', target: null, close: async () => undefined }
+  } else {
+    const { createAudio } = await import('./audio/controller.js')
+    audio = await createAudio()
+  }
   if (stopping) return
   await readFile(new URL('./public/performer.html', import.meta.url))
   await readFile(new URL('./public/monitor.html', import.meta.url))
