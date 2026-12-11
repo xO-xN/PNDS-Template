@@ -10,6 +10,8 @@
 
 ## Initialize Blank
 
+If you created this repository for the first backup of an existing App project, leave its initial commit intact and continue in the App. Run the initializer only when starting a new project on GitHub.
+
 Run this from the repository root with your own values. The name is required. The author and description are optional.
 
 ```sh
@@ -46,7 +48,7 @@ Press Ctrl+C to stop the preview. Follow the implementation guide for a full tes
 
 ## Continue in PNDS App
 
-- To use an existing local checkout on your Mac, choose **Open folder project** in Creation and select the folder containing `manifest.json`.
+- To use an existing local checkout on your Mac, choose **Open project folder or bundle** in Creation and select the folder containing `manifest.json`.
 - To work from GitHub, open the Creation project picker and choose **Clone from GitHub…**. Select an authorized repository or look up a public repository by `owner/repository`. Pick the branch with your initialization commit, choose a destination and click **Clone and open**. For a private repository, sign in to GitHub in PNDS App and grant the PNDS GitHub App access first.
 
 Both paths use the initialized project with its existing project ID and Git history.

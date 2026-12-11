@@ -1,4 +1,4 @@
-# Blank 1.7.0 r1 implementation guide
+# Blank 1.7.0 r2 implementation guide
 
 This Blank snapshot targets PNDS App 1.7.0. The template version and snapshot revision are recorded in `docs/template-source.json`. Your score's version starts at `0.1.0` and is yours to maintain in `manifest.json`.
 
@@ -12,8 +12,7 @@ Record newly confirmed decisions and changes to earlier decisions in this guide;
 clarify unresolved choices that materially affect the requested work. Ordinary
 implementation choices can proceed within that scope.
 
-README.md contains the audience-facing introduction, in the creation-time language;
-it starts empty if the creator omitted it. Add language variants when requested.
+The opening section of README.md contains the audience-facing introduction in the creation-time language. Its body starts empty if the creator omitted it. On GitHub, setup instructions follow the separator. Add language variants when requested.
 Keep the work's rules, parameter meanings and edit locations here; put actual
 checks and pending verification in the task report. The App creates
 docs/creator-handoff.md when a handoff is recorded; a new Blank has no pending tasks.
@@ -68,7 +67,7 @@ the saved project to load them. Reuse a valid build for control-mapping or
 parameter changes when the source and product still match. Find the compiler
 contract in the installed `reference/supercollider.md`. Work mode can run the
 required compilation, and the assistant can call `compile_synthdefs`.
-`pnds check --run --compile` compiles a temporary check copy. Publish and
+`/Applications/PNDS.app/Contents/MacOS/pnds check . --run --mode internal --compile` compiles a temporary check copy. Publish and
 verify the actual project artifacts before reporting the build complete.
 
 Test audio in PNDS App using the assigned outputs and bottom-bar master volume.
@@ -177,18 +176,11 @@ Static checks remain available during a performance. An occupied runtime blocks
 the independent runtime check without stopping the project. Verify actual visual
 and audio behavior separately. Platform contracts are linked from `AGENTS.md`.
 
-## Confirmed browser entry
+## Browser and native performer entry
 
-The generated manifest declares browser participation protocol 1 and runtime
-listener handoff. Performer resources use relative URLs; the Host supplies
-`./__pnds/context.js` after confirmation. Keep every asset/Worker request under
-`PNDS_PARTICIPATION.resource(relative)` and pass a copy of
-`PNDS_PARTICIPATION.socketOptions` to Socket.IO. Use
-`PNDS_PARTICIPATION.storageKey(key)` for stable Host/project data, rather than a
-performance ID. This namespace prevents accidental mixing, not origin-level
-security isolation. Blank reports page preparation after accepted identity and persisted browser claim;
-stronger piece-specific resource requirements remain your responsibility.
-Standalone addresses retain their original behavior without Host confirmation.
+A browser opens the current performer URL directly. Use relative asset URLs and same-origin Socket.IO connections. Blank serves an empty script at `./__pnds/context.js` on this route, so the page works without a `PNDS_PARTICIPATION` object.
+
+A native Client verifies the performance before joining. Its private page origin supplies `globalThis.PNDS_PARTICIPATION` at the same script path. When present, use its `resource(relative)`, `socketOptions` and `storageKey(key)`. Blank calls `reportPrepared()` after the player is admitted and its claim is saved. If the work needs other resources to perform, wait for those too.
 
 ## Default performer identities
 
@@ -209,12 +201,7 @@ The private directory is excluded from Git, source tools/fingerprints and defaul
 project bundles. Copying the complete folder including hidden data carries its
 claims; ordinary project distribution starts a new identity registry.
 
-Claims use the confirmed Host/project storage scope and never a performance ID.
-Standalone keys use the manifest project ID. A native test-window label adds an
-independent suffix, so test windows on one Mac are not merged. Storage rejection
-shows a page error and does not report successful preparation. A new performance
-still requires explicit entry; logical takeover never transfers camera or
-microphone ownership. Verify real device/browser behavior separately.
+For direct browser entry, Blank saves the claim in local storage under a key containing the manifest project ID. Changing the URL scheme, host or port changes the browser storage origin. Native Clients use the Host/project key supplied by their private context. Creation test windows add their own window suffix. Storage rejection displays an error. A native Client must confirm each new performance. Camera and microphone access remains under the current device's control.
 
 ## Monitor view declarations
 
@@ -248,8 +235,8 @@ Page release closes only its own view socket. The ordinary monitor connection
 remains an observer and never becomes a performer.
 
 Do not put score time, high-frequency performance input, sound, claims, App QR
-visibility or projection-start state in this channel. App QR belongs to the
-Host. The frozen generic module README's historical `showQr` example describes
+visibility or projection-start state in this channel. The App manages invitation QR codes.
+Host and Client operators can each toggle the invitation on their own projection. The frozen generic module README's historical `showQr` example describes
 older custom projects, not this Blank's App QR or projection controls. This
 default is already present in the resource catalog; do not add it again or
 create a pending wiring/handoff task. Author changes remain project-owned.
