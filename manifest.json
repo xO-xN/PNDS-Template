@@ -18,7 +18,8 @@
   "name": "PNDS Blank",
   "schemaVersion": 2,
   "scoreServer": {
-    "browserParticipation": 1,
+    "clientProjection": 1,
+    "directParticipation": 1,
     "entry": "server.js",
     "monitorPort": 6869,
     "performerPort": 6868,

@@ -16,7 +16,7 @@
 npm run init:pnds -- --name '潮线' --author '林' --description '双人演奏的数字乐谱'
 ```
 
-初始化会写入独立的工程 ID 和填写的工程信息。`docs/template-source.json` 记录 Blank 来源版本和所选音频模式。重复运行会保留已有工程身份和文件。随后可用自己习惯的工具继续创作。 [Blank 实现说明](./implementation.md)
+初始化会写入独立的工程 ID 和填写的工程信息，并保留 `docs/template-source.json` 中的模板版本、快照修订号和音频模式。重复运行会保留已有工程身份和文件。随后可用自己习惯的工具继续创作。 [Blank 实现说明](./implementation.md)
 
 如果初始化中断且留下 `.pnds-init/`，先确认初始化命令已经停止。若 `manifest.json` 中仍是 `pnds-blank-template`，先另存中断后做过的修改，再在备份目录存在时运行 `cp -R .pnds-init/backup/. .` 恢复原文件。将 `.pnds-init/` 移出仓库，再运行初始化命令。如果 manifest 已经写入你的工程 ID，移走临时目录即可继续编辑。
 

@@ -1,6 +1,7 @@
-# Blank 1.7.0 implementation guide
+# Blank 1.7.0 r1 implementation guide
 
-This project uses the PNDS Blank template.
+This Blank snapshot targets PNDS App 1.7.0. The template version and snapshot revision are recorded in `docs/template-source.json`. Your score's version starts at `0.1.0` and is yours to maintain in `manifest.json`.
+
 Implement the current user request. When assigned the creator handoff, follow
 the AGENTS entry point for all current tasks. Maintain this guide as the project changes.
 
@@ -39,8 +40,8 @@ with MIME and `Cache-Control: no-store`.
 The App supplies the exact shared dependencies declared in the manifest. Express
 owns the role routes while the bounded public-file resolver retains its MIME,
 canonical path and cache rules. The server loads the injected absolute Node entries.
-Both pages
-load `/socket.io/socket.io.js` locally and connect with `io()` to their own origin.
+Both pages load `./socket.io/socket.io.js` and connect to their own origin. The
+performer uses the participation context's socket options when present.
 The server owns one Socket.IO instance per HTTP port, available through
 `realtime.get('performer')` and `realtime.get('monitor')`. A connection receives
 `pnds:connected` with the project ID and server-assigned role. Performers send
@@ -72,6 +73,27 @@ verify the actual project artifacts before reporting the build complete.
 
 Test audio in PNDS App using the assigned outputs and bottom-bar master volume.
 Confirm the saved SynthDefs are loaded and listen to each intended channel.
+
+## Performance entry points
+
+Record the operator, device, entry point, first action and expected result for
+each performance control surface. Put host or conductor controls in the main
+App monitor when that is where the operator works. Host and Client projection
+share a single read-only audience view for the work.
+
+The App supplies the QR codes for ready performances and Creation tests.
+They open the direct performer URL. Keep `scoreServer.directParticipation: 1`,
+the project service's performance verification and the performer context.
+Report native readiness with `reportPrepared()` after the controls are ready.
+`scoreServer.clientProjection: 1` enables the project's read-only view at
+`/__pnds/venue`. Blank displays accepted contacts there. Extend the view with
+the work's audience data. Once the initial picture is ready to display, send
+`{type:'pnds:venue-ready', performanceId}` to the App via `postMessage`. The App
+then switches from the introduction to the audience view.
+
+Start from a fresh page and perform one real action through each documented
+App entry. Check the corresponding change in the work. Repeat from an installed
+`.pnds` when delivering a bundle.
 
 ## Saving, loading and verification
 

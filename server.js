@@ -30,6 +30,7 @@ function sharedEntry(id, version) {
 }
 const express = require(sharedEntry('express', '5.3.0'))
 const { Server: SocketIOServer } = require(sharedEntry('socket.io', '4.8.4'))
+const { createDirectParticipation } = require('./lib/pnds-direct.cjs')
 const manifest = JSON.parse(
   await readFile(new URL('./manifest.json', import.meta.url), 'utf8')
 )
@@ -66,9 +67,15 @@ let status = 'starting',
 const servers = []
 const realtime = new Map()
 let players = null
+let venue = null
+const direct = createDirectParticipation({
+  ready: () => status === 'ready',
+  projectId: manifest.id,
+})
 const performance = createPerformance({
   publish(snapshot) {
     for (const io of realtime.values()) io.emit('pnds:performance', snapshot)
+    venue?.publish()
   },
 })
 const playerConfig = JSON.parse(
@@ -257,6 +264,9 @@ async function listen(service, page) {
   if (stopping) return
   const app = express()
   app.disable('x-powered-by')
+  const role = page === 'monitor.html' ? 'monitor' : 'performer'
+  if (role === 'performer') direct.install(app)
+  else app.use(direct.hostOnly)
   app.use(async (request, response, next) => {
     response.setHeader('Cache-Control', 'no-store')
     if (
@@ -272,7 +282,7 @@ async function listen(service, page) {
     next()
   })
   app.get('/__pnds/context.js', (_request, response) => {
-    // The confirmed Host entry supplies the real same-origin context script.
+    // The native Client supplies its own context in the local score view.
     response.setHeader('Content-Type', 'text/javascript; charset=utf-8')
     response.end('// No confirmed Host participation on this direct address.\n')
   })
@@ -352,19 +362,28 @@ async function listen(service, page) {
     }
   })
   const server = http.createServer(app)
-  const role = page === 'monitor.html' ? 'monitor' : 'performer'
-  const io = new SocketIOServer(server)
+  const io = new SocketIOServer(server, {
+    pingInterval: 5000,
+    pingTimeout: 5000,
+  })
   realtime.set(role, io)
   const views = role === 'monitor' ? monitorView.attach(io) : null
   servers.push({ server, io, views })
   if (role === 'performer') {
+    venue = direct.attach(io, () => ({
+      points: performance
+        .snapshot()
+        .performers.flatMap(({ contacts }) =>
+          contacts.map(({ nx, ny }) => ({ x: nx, y: ny }))
+        ),
+    }))
     players = attachPlayers(io, {
       events: playerEvents,
       policy: playerPolicy,
       makeJoined: assignment => playerPolicy.joined(assignment),
       onError: error => console.error('PNDS player:', error.message),
     })
-  }
+  } else io.engine.use(direct.hostOnly)
 
   io.on('connection', socket => {
     socket.data.role = role
